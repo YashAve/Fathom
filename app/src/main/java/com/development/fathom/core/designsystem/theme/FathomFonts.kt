@@ -9,8 +9,8 @@ import com.development.fathom.R
 object FathomFonts {
 
     private val provider = GoogleFont.Provider(
-        providerAuthority = "com.google.play.gms.fonts",
-        providerPackage = "com.google.play.gms",
+        providerAuthority = "com.google.android.gms.fonts",
+        providerPackage = "com.google.android.gms",
         certificates = R.array.com_google_android_gms_fonts_certs
     )
 
