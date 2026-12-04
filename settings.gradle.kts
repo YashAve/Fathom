@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Fathom"
 include(":app")
+include(":playground")
