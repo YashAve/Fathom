@@ -46,8 +46,8 @@ fun FathomPlayButton(
     onToggle: () -> Unit = { },
     playing: Boolean,
     size: Dp = 76.dp,
-    warm: Boolean,
-    ripples: Boolean
+    warm: Boolean = false,
+    ripples: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed = interactionSource.collectIsPressedAsState().value
@@ -65,7 +65,7 @@ fun FathomPlayButton(
     val glow = if (warm) {
         warmColor.copy(if (FathomTheme.colors.isLight) FathomElevation.GlowAlpha.warm else FathomElevation.GlowAlpha.warmDark)
     } else {
-        current.copy(if (FathomTheme.colors.isLight) FathomElevation.GlowAlpha.currentLg else FathomElevation.GlowAlpha.currentDark)
+        current.copy(if (FathomTheme.colors.isLight) FathomElevation.GlowAlpha.currentLg else FathomElevation.GlowAlpha.currentDarkLg)
     }
 
     Box(
@@ -125,10 +125,7 @@ fun FathomPlayButton(
                         end = Offset(this.size.width, this.size.height)
                     )
                     onDrawBehind {
-                        drawCircle(
-                            radius = size.toPx(),
-                            brush = brush
-                        )
+                        drawCircle(brush = brush)
                     }
                 },
             contentAlignment = Alignment.Center
