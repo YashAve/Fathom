@@ -25,3 +25,4 @@ captures/
 
 # Local session history (Remember plugin)
 .remember/
+.kotlin/
