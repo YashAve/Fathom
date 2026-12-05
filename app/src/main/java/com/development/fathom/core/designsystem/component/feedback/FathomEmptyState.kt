@@ -36,7 +36,7 @@ fun FathomEmptyState(
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 40.dp)
             .semantics(mergeDescendants = true) {
-                
+
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -44,7 +44,7 @@ fun FathomEmptyState(
         FathomBlobShape(
             size = size,
             baseRadius = size * 0.33f,
-            travel = size * 0.55f,
+            travel = size * 0.055f,
             period = 16f,
             jitter = 5f,
             opacity = 0.28f,
