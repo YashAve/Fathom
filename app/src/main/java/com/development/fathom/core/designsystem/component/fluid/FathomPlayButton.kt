@@ -40,48 +40,6 @@ import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomTheme
 import com.development.fathom.core.util.lerp
 
-/**
- * Displays a circular play/pause action button with press scale animation, ambient shadow glow,
- * and a directional gradient background.
- *
- * The design only supports two variants (`primary` and `warm`), so a [Boolean] flag is used
- * instead of an enum (matching `FathomEmptyState`).
- *
- * Press Animation:
- * - Scale animates from `1f` to `0.94f` while pressed using
- *   `tween(FathomMotion.quick, easing = FathomMotion.settle)` (matching `FathomButton`'s scale
- *   logic, adjusted from `0.972f` to `0.94f`).
- *
- * Root `Box` structure (`contentAlignment = Alignment.Center`) with modifier chain in order:
- * 1. `modifier.size(size)`
- * 2. `.clickable(interactionSource, indication = null, onClick = onToggle)`
- * 3. `.graphicsLayer { scaleX = scale; scaleY = scale }`
- * 4. `.shadow(elevation, CircleShape, ambientColor = glow, spotColor = glow)`:
- *    - **Primary** (`warm = false`): `elevation = 18.dp` (matching `--fa-glow-current-lg`),
- *      `glow = current.copy(alpha = if (isLight) GlowAlpha.currentLg else GlowAlpha.currentDarkLg)`
- *    - **Warm** (`warm = true`): `elevation = 10.dp` (matching `--fa-glow-warm`),
- *      `glow = warm.copy(alpha = if (isLight) GlowAlpha.warm else GlowAlpha.warmDark)`
- * 5. `.clip(CircleShape)`
- * 6. `.drawWithCache` linear gradient (`start = Offset.Zero`, `end = Offset(size.width, size.height)`,
- *    matching CSS `135deg` corner-to-corner on a square):
- *    - **Primary**: `currentLight` at `0f`, `current` at `0.52f`, `currentDeep` at `1f`
- *    - **Warm**: `warmLight` at `0f`, `warm` at `1f`
- *
- * Content:
- * - `FathomPlayPauseGlyph(playing, size = size * 0.42f, color = if (warm) Color.White else currentOn)`
- *
- * Previews & Next Steps:
- * - Include previews for: paused (primary), playing (primary), and warm states.
- * - **Step 3 (Upcoming):** Add outer beat ripples behind the circle (requiring overflow handling
- *   since they exceed the `Box` bounds) and `"Play"`/`"Pause"` accessibility labels for TalkBack.
- *
- * @param playing Whether media/session is currently playing, toggling the inner glyph state.
- * @param onToggle Callback invoked when the button is clicked.
- * @param modifier The [Modifier] to be applied to the circular button container.
- * @param size The diameter of the circular button. Defaults to `76.dp`.
- * @param warm Whether to apply the warm color palette and elevation instead of the primary theme.
- */
-
 @Composable
 fun FathomPlayButton(
     modifier: Modifier = Modifier,
