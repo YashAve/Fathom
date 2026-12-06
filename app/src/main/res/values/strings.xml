@@ -3,4 +3,5 @@
     <string name="app_name">Fathom</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <string name="loading_message">Just a moment…</string>
 </resources>
