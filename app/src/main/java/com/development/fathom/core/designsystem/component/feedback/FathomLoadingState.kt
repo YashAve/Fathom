@@ -74,7 +74,7 @@ fun FathomLoadingState(
                     val phase = { (shimmer - i * 110f / 2400f).mod(1f) }
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -89,14 +89,14 @@ fun FathomLoadingState(
                         ) {
                             SkeletonBar(
                                 modifier = Modifier
-                                    .fillMaxWidth(0.62f - i * 0.02f)
+                                    .fillMaxWidth(0.62f - i * 0.04f)
                                     .height(14.dp),
                                 CircleShape,
                                 phase
                             )
                             SkeletonBar(
                                 modifier = Modifier
-                                    .fillMaxWidth(0.38f - i * 0.04f)
+                                    .fillMaxWidth(0.38f - i * 0.02f)
                                     .height(10.dp),
                                 CircleShape,
                                 phase
