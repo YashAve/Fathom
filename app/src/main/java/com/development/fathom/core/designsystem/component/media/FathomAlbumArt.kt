@@ -62,7 +62,7 @@ fun FathomAlbumArt(
                     angle,
                     colors.a,
                     colors.b,
-                    topLeft = Offset(22 * s, 14 * s)
+                    topLeft = Offset(14 * s, 22 * s)
                 )
                 onDrawBehind {
                     drawRect(brush)
