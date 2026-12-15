@@ -57,11 +57,20 @@ fun FathomAlbumArt(
             .drawWithCache {
                 val brush = artGradient(this.size, angle, colors.a, colors.b)
                 val s = this.size.width / 100f
+                val eclipseBrush = artGradient(
+                    Size(60 * s, 60 * s),
+                    angle,
+                    colors.a,
+                    colors.b,
+                    topLeft = Offset(22 * s, 14 * s)
+                )
                 onDrawBehind {
                     drawRect(brush)
                     when (artStyle) {
                         FathomArtStyle.Horizon -> drawHorizon(colors, s)
                         FathomArtStyle.Rings -> drawRings(colors, s)
+                        FathomArtStyle.Blobstack -> drawBlobStack(colors, s)
+                        FathomArtStyle.Eclipse -> drawEclipse(colors, s, eclipseBrush)
                         else -> {}
                     }
                 }
@@ -90,6 +99,20 @@ private fun FathomAlbumArtPreview() {
             size = 96.dp,
             palette = FathomArtPalette.Sun,
             style = FathomArtStyle.Rings
+        )
+        FathomAlbumArt(
+            "Undertow",
+            "Ilse Fen",
+            size = 96.dp,
+            palette = FathomArtPalette.Tide,
+            style = FathomArtStyle.Blobstack
+        )
+        FathomAlbumArt(
+            "Salt Lines",
+            "Mara Ode",
+            size = 96.dp,
+            palette = FathomArtPalette.Sun,
+            style = FathomArtStyle.Eclipse
         )
     }
 }
@@ -159,6 +182,38 @@ private fun DrawScope.drawRings(
     drawCircle(colors.accent, radius = 5.5f * s, center = ringCenter, alpha = 0.9f)
 }
 
+private fun DrawScope.drawBlobStack(colors: FathomArtPalette, s: Float) {
+    drawCircle(colors.accent, radius = 30 * s, center = Offset(34 * s, 37 * s), alpha = 0.88f)
+    drawCircle(colors.deep, radius = 27 * s, center = Offset(66 * s, 66 * s), alpha = 0.9f)
+    drawCircle(
+        colors.accent,
+        radius = 27 * s,
+        center = Offset(66 * s, 66 * s),
+        alpha = 0.6f,
+        style = Stroke(0.8f * s)
+    )
+    drawLine(
+        colors.accent,
+        start = Offset(-2 * s, 86 * s),
+        end = Offset(102 * s, 60 * s),
+        strokeWidth = 0.7f * s,
+        alpha = 0.42f
+    )
+}
+
+private fun DrawScope.drawEclipse(colors: FathomArtPalette, s: Float, circleBrush: Brush) {
+    drawRect(colors.deep)
+    drawCircle(circleBrush, radius = 30 * s, center = Offset(44 * s, 52 * s))
+    drawCircle(colors.deep, radius = 27 * s, center = Offset(62 * s, 40 * s), alpha = 0.92f)
+    drawCircle(
+        colors.accent,
+        radius = 27 * s,
+        center = Offset(62 * s, 40 * s),
+        alpha = 0.5f,
+        style = Stroke(0.6f * s)
+    )
+}
+
 enum class FathomArtStyle { Horizon, Rings, Blobstack, Type, Wave, Grid, Eclipse }
 
 enum class FathomArtPalette(
@@ -221,13 +276,19 @@ private fun artHash(key: String): Long {
     return abs(h.toLong())
 }
 
-private fun artGradient(size: Size, angleDegrees: Float, from: Color, to: Color): Brush {
+private fun artGradient(
+    size: Size,
+    angleDegrees: Float,
+    from: Color,
+    to: Color,
+    topLeft: Offset = Offset.Zero
+): Brush {
     val rad = angleDegrees * PI.toFloat() / 180f
     val dx = cos(rad) * 0.5f
     val dy = sin(rad) * 0.5f
     return linearGradient(
         listOf(from, to),
-        start = Offset(size.width * (0.5f - dx), size.height * (0.5f - dy)),
-        end = Offset(size.width * (0.5f + dx), size.height * (0.5f + dy))
+        start = Offset(topLeft.x + size.width * (0.5f - dx), topLeft.y + size.height * (0.5f - dy)),
+        end = Offset(topLeft.x + size.width * (0.5f + dx), topLeft.y + size.height * (0.5f + dy))
     )
 }
