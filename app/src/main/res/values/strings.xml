@@ -4,4 +4,7 @@
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="loading_message">Just a moment…</string>
+    <string name="album_cover">Album Cover</string>
+    <string name="album_cover_title">%1$s cover</string>
+    <string name="album_cover_title_artist">%1$s by %2$s cover</string>
 </resources>

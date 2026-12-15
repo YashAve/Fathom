@@ -12,15 +12,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Brush.Companion.linearGradient
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSupported
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -30,8 +39,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.development.fathom.R
+import com.development.fathom.core.designsystem.theme.FathomElevation
 import com.development.fathom.core.designsystem.theme.FathomFonts
 import com.development.fathom.core.designsystem.theme.FathomRadius
+import com.development.fathom.core.designsystem.theme.FathomTheme
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -59,11 +71,34 @@ fun FathomAlbumArt(
         size >= 200.dp -> FathomRadius.artLg
         else -> FathomRadius.art
     }
+    val large = size >= 200.dp
+    val isLight = FathomTheme.colors.isLight
+    val shadowAlpha = if (large) {
+        if (isLight) FathomElevation.Light.lg else FathomElevation.Dark.lg
+    } else {
+        if (isLight) FathomElevation.Light.sm else FathomElevation.Dark.sm
+    }
+    val shadowColor = FathomTheme.colors.shadowTint.copy(alpha = shadowAlpha)
+    val description = when {
+        title.isEmpty() -> stringResource(R.string.album_cover)
+        artist.isEmpty() -> stringResource(R.string.album_cover_title, title)
+        else -> stringResource(R.string.album_cover_title_artist, title, artist)
+    }
 
     /*main composable*/
     Spacer(
         modifier = modifier
             .size(size)
+            .semantics {
+                contentDescription = description
+                role = Role.Image
+            }
+            .shadow(
+                elevation = FathomElevation.sheet,
+                shape = RoundedCornerShape(32.dp),
+                ambientColor = shadowColor,
+                spotColor = shadowColor
+            )
             .clip(RoundedCornerShape(radius))
             .drawWithCache {
                 val brush = artGradient(this.size, angle, colors.a, colors.b)
@@ -109,6 +144,9 @@ fun FathomAlbumArt(
                         )
                     )
                 }
+                val sheen = sheenBrush(this.size)
+                val grain = grainPoints(this.size, 3.dp.toPx())
+                val dot = 1.dp.toPx()
                 onDrawBehind {
                     drawRect(brush)
                     when (artStyle) {
@@ -120,6 +158,16 @@ fun FathomAlbumArt(
                         FathomArtStyle.Grid -> drawGrid(colors, s)
                         FathomArtStyle.Type -> drawType(colors, typSplit, initialText, titleText, s)
                     }
+                    drawRect(sheen)
+                    if (BlendMode.Softlight.isSupported()) drawPoints(
+                        grain,
+                        PointMode.Points,
+                        Color.White,
+                        strokeWidth = dot,
+                        cap = StrokeCap.Round,
+                        alpha = 0.25f,
+                        blendMode = BlendMode.Softlight
+                    )
                 }
             })
 }
@@ -127,61 +175,64 @@ fun FathomAlbumArt(
 @Preview
 @Composable
 private fun FathomAlbumArtPreview() {
-    Column(
-        modifier = Modifier
-            .padding(horizontal = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        FathomAlbumArt(
-            "Undertow",
-            "Ilse Fen",
-            size = 96.dp,
-            palette = FathomArtPalette.Tide,
-            style = FathomArtStyle.Type
-        )
-        FathomAlbumArt(
-            "Undertow",
-            "Ilse Fen",
-            size = 96.dp,
-            palette = FathomArtPalette.Ember,
-            style = FathomArtStyle.Wave
-        )
-        FathomAlbumArt(
-            "Salt Lines",
-            "Mara Ode",
-            size = 96.dp,
-            palette = FathomArtPalette.Dusk,
-            style = FathomArtStyle.Grid
-        )
-        FathomAlbumArt(
-            "Undertow",
-            "Ilse Fen",
-            size = 96.dp,
-            palette = FathomArtPalette.Night,
-            style = FathomArtStyle.Horizon
-        )
-        FathomAlbumArt(
-            "Salt Lines",
-            "Mara Ode",
-            size = 96.dp,
-            palette = FathomArtPalette.Shore,
-            style = FathomArtStyle.Rings
-        )
-        FathomAlbumArt(
-            "Undertow",
-            "Ilse Fen",
-            size = 96.dp,
-            palette = FathomArtPalette.Sun,
-            style = FathomArtStyle.Blobstack
-        )
-        FathomAlbumArt(
-            "Salt Lines",
-            "Mara Ode",
-            size = 96.dp,
-            palette = FathomArtPalette.Tide,
-            style = FathomArtStyle.Eclipse
-        )
+    FathomTheme {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 3.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            FathomAlbumArt(
+                "Undertow",
+                "Ilse Fen",
+                size = 240.dp,
+                modifier = Modifier.padding(24.dp),
+                palette = FathomArtPalette.Tide,
+                style = FathomArtStyle.Type
+            )
+            FathomAlbumArt(
+                "Undertow",
+                "Ilse Fen",
+                size = 96.dp,
+                palette = FathomArtPalette.Ember,
+                style = FathomArtStyle.Wave
+            )
+            FathomAlbumArt(
+                "Salt Lines",
+                "Mara Ode",
+                size = 96.dp,
+                palette = FathomArtPalette.Dusk,
+                style = FathomArtStyle.Grid
+            )
+            FathomAlbumArt(
+                "Undertow",
+                "Ilse Fen",
+                size = 96.dp,
+                palette = FathomArtPalette.Night,
+                style = FathomArtStyle.Horizon
+            )
+            FathomAlbumArt(
+                "Salt Lines",
+                "Mara Ode",
+                size = 96.dp,
+                palette = FathomArtPalette.Shore,
+                style = FathomArtStyle.Rings
+            )
+            FathomAlbumArt(
+                "Undertow",
+                "Ilse Fen",
+                size = 96.dp,
+                palette = FathomArtPalette.Sun,
+                style = FathomArtStyle.Blobstack
+            )
+            FathomAlbumArt(
+                "Salt Lines",
+                "Mara Ode",
+                size = 96.dp,
+                palette = FathomArtPalette.Tide,
+                style = FathomArtStyle.Eclipse
+            )
+        }
     }
 }
 
@@ -427,3 +478,34 @@ private fun wavePath(yBase: Float, amp: Float, freq: Float, phase: Float, s: Flo
 private fun artInitials(text: String): String =
     text.split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
         .joinToString("") { it.first().uppercase() }
+
+private fun sheenBrush(size: Size): Brush {
+    val rad = 150f * PI.toFloat() / 180f
+    val dx = sin(rad)
+    val dy = -cos(rad)
+    val half = (abs(size.width * dx) + abs(size.height * dy)) / 2f
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    return Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.30f),
+        0.42f to Color.White.copy(alpha = 0f),
+        0.42f to Color.Black.copy(alpha = 0f),
+        1f to Color.Black.copy(alpha = 0.14f),
+        start = Offset(cx - dx * half, cy - dy * half),
+        end = Offset(cx + dx * half, cy + dy * half)
+    )
+}
+
+private fun grainPoints(size: Size, step: Float): List<Offset> {
+    val points = ArrayList<Offset>()
+    var y = step / 2f
+    while (y < size.height) {
+        var x = step / 2f
+        while (x < size.width) {
+            points.add(Offset(x, y))
+            x += step
+        }
+        y += step
+    }
+    return points
+}
