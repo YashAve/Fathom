@@ -17,6 +17,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Brush.Companion.linearGradient
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,8 +56,14 @@ fun FathomAlbumArt(
             .clip(RoundedCornerShape(radius))
             .drawWithCache {
                 val brush = artGradient(this.size, angle, colors.a, colors.b)
+                val s = this.size.width / 100f
                 onDrawBehind {
                     drawRect(brush)
+                    when (artStyle) {
+                        FathomArtStyle.Horizon -> drawHorizon(colors, s)
+                        FathomArtStyle.Rings -> drawRings(colors, s)
+                        else -> {}
+                    }
                 }
             })
 }
@@ -63,14 +71,92 @@ fun FathomAlbumArt(
 @Preview
 @Composable
 private fun FathomAlbumArtPreview() {
-    Row(modifier = Modifier
-        .padding(vertical = 3.dp),
+    Row(
+        modifier = Modifier
+            .padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        FathomAlbumArt("Undertow", "Ilse Fen")
-        FathomAlbumArt("Salt Lines", "Mara Ode")
-        FathomAlbumArt("Low Tide", "Sora Wen")
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        FathomAlbumArt(
+            "Undertow",
+            "Ilse Fen",
+            size = 96.dp,
+            palette = FathomArtPalette.Tide,
+            style = FathomArtStyle.Horizon
+        )
+        FathomAlbumArt(
+            "Salt Lines",
+            "Mara Ode",
+            size = 96.dp,
+            palette = FathomArtPalette.Sun,
+            style = FathomArtStyle.Rings
+        )
     }
+}
+
+
+private fun DrawScope.drawHorizon(
+    colors: FathomArtPalette,
+    s: Float
+) {
+    /*sun*/
+    drawCircle(
+        colors.accent,
+        radius = 15 * s,
+        center = Offset(63 * s, 33 * s),
+        alpha = 0.92f
+    )
+    /*sea*/
+    drawRect(
+        colors.deep,
+        topLeft = Offset(0f, 62 * s),
+        size = Size(100 * s, 38 * s),
+        alpha = 0.62f
+    )
+    /*horizon*/
+    drawRect(
+        colors.accent,
+        topLeft = Offset(0f, 61.4f * s),
+        size = Size(100 * s, 0.7f * s),
+        alpha = 0.5f
+    )
+    /*ripples*/
+    drawOval(
+        colors.accent,
+        topLeft = Offset(50 * s, 68.9f * s),
+        size = Size(26 * s, 2.2f * s),
+        alpha = 0.34f
+    )
+    drawOval(
+        colors.accent,
+        topLeft = Offset(54 * s, 76.1f * s),
+        size = Size(18 * s, 1.8f * s),
+        alpha = 0.24f
+    )
+    drawOval(
+        colors.accent,
+        topLeft = Offset(57 * s, 83.3f * s),
+        size = Size(12 * s, 1.4f * s),
+        alpha = 0.16f
+    )
+}
+
+private fun DrawScope.drawRings(
+    colors: FathomArtPalette,
+    s: Float
+) {
+    val ringCenter = Offset(52 * s, 54 * s)
+    val ringStroke = Stroke(0.75f * s)
+    for (i in 0 until 7) {
+        drawCircle(
+            colors.accent,
+            radius = (46 - i * 6) * s,
+            center = ringCenter,
+            alpha = 0.18f + i * 0.05f,
+            style = ringStroke
+        )
+    }
+    drawCircle(colors.accent, radius = 5.5f * s, center = ringCenter, alpha = 0.9f)
 }
 
 enum class FathomArtStyle { Horizon, Rings, Blobstack, Type, Wave, Grid, Eclipse }
