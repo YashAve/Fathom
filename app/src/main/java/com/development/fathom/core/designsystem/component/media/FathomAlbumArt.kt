@@ -251,19 +251,19 @@ private fun DrawScope.drawGrid(colors: FathomArtPalette, s: Float) {
     for (i in 0 until 49) {
         drawCircle(
             colors.accent,
-            radius = 1.1f,
+            radius = 1.1f * s,
             center = Offset((14 + (i % 7) * 12) * s, (14 + (i / 7) * 12) * s),
             alpha = 0.3f
         )
-        drawCircle(colors.accent, radius = 13 * s, center = Offset(60 * s, 32 * s), alpha = 0.9f)
-        drawLine(
-            colors.deep,
-            start = Offset(-4 * s, 84 * s),
-            end = Offset(104 * s, 26 * s),
-            strokeWidth = 2 * s,
-            alpha = 0.55f
-        )
     }
+    drawCircle(colors.accent, radius = 13 * s, center = Offset(68 * s, 32 * s), alpha = 0.9f)
+    drawLine(
+        colors.deep,
+        start = Offset(-4 * s, 84 * s),
+        end = Offset(104 * s, 26 * s),
+        strokeWidth = 2 * s,
+        alpha = 0.55f
+    )
 }
 
 enum class FathomArtStyle { Horizon, Rings, Blobstack, Type, Wave, Grid, Eclipse }
