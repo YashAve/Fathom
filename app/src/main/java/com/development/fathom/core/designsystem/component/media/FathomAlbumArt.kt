@@ -21,9 +21,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import com.development.fathom.core.designsystem.theme.FathomFonts
 import com.development.fathom.core.designsystem.theme.FathomRadius
 import kotlin.math.PI
 import kotlin.math.abs
@@ -42,6 +49,7 @@ fun FathomAlbumArt(
 ) {
     /*identifiers and dimensions*/
     val hash = remember(seed) { artHash(seed) }
+    val textMeasurer = rememberTextMeasurer()
     val artStyle = style ?: FathomArtStyle.entries[(hash % 7).toInt()]
     val colors = palette ?: FathomArtPalette.entries[((hash shr 3) % 6).toInt()]
     val angle = 140f + hash % 60
@@ -70,6 +78,37 @@ fun FathomAlbumArt(
                 val wavePaths = if (artStyle == FathomArtStyle.Wave) List(5) { i ->
                     wavePath(30f + i * 12, 5f + i * 1.6f, 1.4f + i * 0.25f, wavePhase + i * 0.9f, s)
                 } else emptyList()
+
+                val typSplit by lazy {
+                    Path().apply {
+                        moveTo(0f, 100 * s)
+                        lineTo(100 * s, 24 * s)
+                        lineTo(100 * s, 100 * s)
+                        close()
+                    }
+                }
+                val initialText by lazy {
+                    textMeasurer.measure(
+                        artInitials(artist.ifEmpty { title }),
+                        TextStyle(
+                            fontFamily = FathomFonts.spaceGrotesk,
+                            fontWeight = FontWeight.W700,
+                            fontSize = (34 * s).toSp(),
+                            letterSpacing = (-0.04).em
+                        )
+                    )
+                }
+                val titleText by lazy {
+                    textMeasurer.measure(
+                        title.take(16).uppercase(),
+                        TextStyle(
+                            fontFamily = FathomFonts.jetbrainsMono,
+                            fontWeight = FontWeight.W500,
+                            fontSize = (6 * s).toSp(),
+                            letterSpacing = 0.14.em
+                        )
+                    )
+                }
                 onDrawBehind {
                     drawRect(brush)
                     when (artStyle) {
@@ -79,7 +118,7 @@ fun FathomAlbumArt(
                         FathomArtStyle.Eclipse -> drawEclipse(colors, s, eclipseBrush)
                         FathomArtStyle.Wave -> drawWave(colors, s, wavePaths)
                         FathomArtStyle.Grid -> drawGrid(colors, s)
-                        else -> {}
+                        FathomArtStyle.Type -> drawType(colors, typSplit, initialText, titleText, s)
                     }
                 }
             })
@@ -99,41 +138,48 @@ private fun FathomAlbumArtPreview() {
             "Ilse Fen",
             size = 96.dp,
             palette = FathomArtPalette.Tide,
+            style = FathomArtStyle.Type
+        )
+        FathomAlbumArt(
+            "Undertow",
+            "Ilse Fen",
+            size = 96.dp,
+            palette = FathomArtPalette.Ember,
             style = FathomArtStyle.Wave
         )
         FathomAlbumArt(
             "Salt Lines",
             "Mara Ode",
             size = 96.dp,
-            palette = FathomArtPalette.Sun,
+            palette = FathomArtPalette.Dusk,
             style = FathomArtStyle.Grid
         )
         FathomAlbumArt(
             "Undertow",
             "Ilse Fen",
             size = 96.dp,
-            palette = FathomArtPalette.Tide,
+            palette = FathomArtPalette.Night,
             style = FathomArtStyle.Horizon
         )
         FathomAlbumArt(
             "Salt Lines",
             "Mara Ode",
             size = 96.dp,
-            palette = FathomArtPalette.Sun,
+            palette = FathomArtPalette.Shore,
             style = FathomArtStyle.Rings
         )
         FathomAlbumArt(
             "Undertow",
             "Ilse Fen",
             size = 96.dp,
-            palette = FathomArtPalette.Tide,
+            palette = FathomArtPalette.Sun,
             style = FathomArtStyle.Blobstack
         )
         FathomAlbumArt(
             "Salt Lines",
             "Mara Ode",
             size = 96.dp,
-            palette = FathomArtPalette.Sun,
+            palette = FathomArtPalette.Tide,
             style = FathomArtStyle.Eclipse
         )
     }
@@ -266,6 +312,29 @@ private fun DrawScope.drawGrid(colors: FathomArtPalette, s: Float) {
     )
 }
 
+private fun DrawScope.drawType(
+    colors: FathomArtPalette,
+    split: Path,
+    initials: TextLayoutResult,
+    title: TextLayoutResult,
+    s: Float
+) {
+    drawPath(split, colors.deep, alpha = 0.5f)
+    drawText(
+        initials,
+        colors.ink,
+        topLeft = Offset(8 * s, 46 * s - initials.firstBaseline),
+        alpha = 0.92f
+    )
+    drawText(
+        title,
+        colors.ink,
+        topLeft = Offset(8 * s, 90 * s - title.firstBaseline),
+        alpha = 0.62f
+    )
+}
+
+
 enum class FathomArtStyle { Horizon, Rings, Blobstack, Type, Wave, Grid, Eclipse }
 
 enum class FathomArtPalette(
@@ -354,3 +423,7 @@ private fun wavePath(yBase: Float, amp: Float, freq: Float, phase: Float, s: Flo
     }
     return path
 }
+
+private fun artInitials(text: String): String =
+    text.split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
+        .joinToString("") { it.first().uppercase() }

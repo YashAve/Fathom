@@ -19,7 +19,8 @@ object FathomFonts {
 
     val spaceGrotesk = FontFamily(
         Font(spaceGroteskName, provider, FontWeight.W600),
-        Font(spaceGroteskName, provider, FontWeight.W400)
+        Font(spaceGroteskName, provider, FontWeight.W400),
+        Font(spaceGroteskName, provider, FontWeight.W700)
     )
 
     val jetbrainsMono = FontFamily(
