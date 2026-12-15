@@ -1,7 +1,7 @@
 package com.development.fathom.core.designsystem.component.media
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +17,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Brush.Companion.linearGradient
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,6 +45,7 @@ fun FathomAlbumArt(
     val artStyle = style ?: FathomArtStyle.entries[(hash % 7).toInt()]
     val colors = palette ?: FathomArtPalette.entries[((hash shr 3) % 6).toInt()]
     val angle = 140f + hash % 60
+    val wavePhase = (hash % 100) / 16f
     val radius = when {
         size <= 48.dp -> FathomRadius.artSm
         size >= 200.dp -> FathomRadius.artLg
@@ -64,6 +67,9 @@ fun FathomAlbumArt(
                     colors.b,
                     topLeft = Offset(14 * s, 22 * s)
                 )
+                val wavePaths = if (artStyle == FathomArtStyle.Wave) List(5) { i ->
+                    wavePath(30f + i * 12, 5f + i * 1.6f, 1.4f + i * 0.25f, wavePhase + i * 0.9f, s)
+                } else emptyList()
                 onDrawBehind {
                     drawRect(brush)
                     when (artStyle) {
@@ -71,6 +77,8 @@ fun FathomAlbumArt(
                         FathomArtStyle.Rings -> drawRings(colors, s)
                         FathomArtStyle.Blobstack -> drawBlobStack(colors, s)
                         FathomArtStyle.Eclipse -> drawEclipse(colors, s, eclipseBrush)
+                        FathomArtStyle.Wave -> drawWave(colors, s, wavePaths)
+                        FathomArtStyle.Grid -> drawGrid(colors, s)
                         else -> {}
                     }
                 }
@@ -80,12 +88,26 @@ fun FathomAlbumArt(
 @Preview
 @Composable
 private fun FathomAlbumArtPreview() {
-    Row(
+    Column(
         modifier = Modifier
-            .padding(vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 3.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        FathomAlbumArt(
+            "Undertow",
+            "Ilse Fen",
+            size = 96.dp,
+            palette = FathomArtPalette.Tide,
+            style = FathomArtStyle.Wave
+        )
+        FathomAlbumArt(
+            "Salt Lines",
+            "Mara Ode",
+            size = 96.dp,
+            palette = FathomArtPalette.Sun,
+            style = FathomArtStyle.Grid
+        )
         FathomAlbumArt(
             "Undertow",
             "Ilse Fen",
@@ -214,6 +236,36 @@ private fun DrawScope.drawEclipse(colors: FathomArtPalette, s: Float, circleBrus
     )
 }
 
+private fun DrawScope.drawWave(colors: FathomArtPalette, s: Float, paths: List<Path>) {
+    for (i in paths.indices) {
+        drawPath(
+            paths[i],
+            colors.accent,
+            alpha = 0.5f - i * 0.06f,
+            style = Stroke(1f * s, cap = StrokeCap.Round)
+        )
+    }
+}
+
+private fun DrawScope.drawGrid(colors: FathomArtPalette, s: Float) {
+    for (i in 0 until 49) {
+        drawCircle(
+            colors.accent,
+            radius = 1.1f,
+            center = Offset((14 + (i % 7) * 12) * s, (14 + (i / 7) * 12) * s),
+            alpha = 0.3f
+        )
+        drawCircle(colors.accent, radius = 13 * s, center = Offset(60 * s, 32 * s), alpha = 0.9f)
+        drawLine(
+            colors.deep,
+            start = Offset(-4 * s, 84 * s),
+            end = Offset(104 * s, 26 * s),
+            strokeWidth = 2 * s,
+            alpha = 0.55f
+        )
+    }
+}
+
 enum class FathomArtStyle { Horizon, Rings, Blobstack, Type, Wave, Grid, Eclipse }
 
 enum class FathomArtPalette(
@@ -291,4 +343,14 @@ private fun artGradient(
         start = Offset(topLeft.x + size.width * (0.5f - dx), topLeft.y + size.height * (0.5f - dy)),
         end = Offset(topLeft.x + size.width * (0.5f + dx), topLeft.y + size.height * (0.5f + dy))
     )
+}
+
+private fun wavePath(yBase: Float, amp: Float, freq: Float, phase: Float, s: Float): Path {
+    val path = Path()
+    for (i in 0..26) {
+        val x = -2f + i * 4f
+        val y = yBase + sin(x / 100f * freq * 2f * PI.toFloat() + phase) * amp
+        if (i == 0) path.moveTo(x * s, y * s) else path.lineTo(x * s, y * s)
+    }
+    return path
 }
