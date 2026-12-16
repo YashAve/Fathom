@@ -76,7 +76,7 @@ fun FathomTrackRow(
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
-                        enabled = true,
+                        enabled = enabled,
                         interactionSource = interactionSource,
                         indication = null,
                         onClick = onClick,
@@ -123,23 +123,23 @@ fun FathomTrackRow(
                     color = FathomTheme.colors.fgTertiary
                 )
             )
-            if (duration != null) {
-                Text(
-                    duration,
-                    style = FathomTypography.labelMedium.copy(
-                        color = FathomTheme.colors.fgTertiary,
-                        fontFeatureSettings = "tnum"
-                    )
+        }
+        if (duration != null) {
+            Text(
+                duration,
+                style = FathomTypography.labelMedium.copy(
+                    color = FathomTheme.colors.fgTertiary,
+                    fontFeatureSettings = "tnum"
                 )
-            }
-            if (onMore != null) {
-                FathomIconButton(
-                    icon = Icons.Outlined.MoreVert,
-                    label = stringResource(R.string.more_options_for, title),
-                    size = FathomIconButtonSize.Small,
-                    onClick = onMore
-                )
-            }
+            )
+        }
+        if (onMore != null) {
+            FathomIconButton(
+                icon = Icons.Outlined.MoreVert,
+                label = stringResource(R.string.more_options_for, title),
+                size = FathomIconButtonSize.Small,
+                onClick = onMore
+            )
         }
     }
 }
@@ -152,7 +152,7 @@ private fun FathomTrackRowPreview() {
             "Salt Lines",
             "Mara Ode",
             playing = true,
-            enabled = false
+            enabled = true
         )
     }
 }
