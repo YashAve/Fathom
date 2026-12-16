@@ -94,8 +94,8 @@ fun FathomAlbumArt(
                 role = Role.Image
             }
             .shadow(
-                elevation = FathomElevation.sheet,
-                shape = RoundedCornerShape(32.dp),
+                elevation = if (large) FathomElevation.sheet else FathomElevation.card,
+                shape = RoundedCornerShape(radius),
                 ambientColor = shadowColor,
                 spotColor = shadowColor
             )
