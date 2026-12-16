@@ -23,4 +23,5 @@ object FathomRadius {
     val dialog = 32.dp   // --fa-radius-dialog
     val xxl = 40.dp   // --fa-radius-3xl
     val artLg = 32.dp
+    val md = 20.dp
 }
