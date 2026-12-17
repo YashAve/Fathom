@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
@@ -42,8 +43,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.development.fathom.R
@@ -61,11 +64,16 @@ fun FathomTrackRow(
     title: String,
     artist: String,
     modifier: Modifier = Modifier,
+    index: Int? = null,
+    showIndex: Boolean = false,
+    artSize: Dp = 56.dp,
     duration: String? = null,
     playing: Boolean = false,
     active: Boolean = false,
-    enabled: Boolean = false,
+    enabled: Boolean = true,
     paused: Boolean = false,
+    art: (@Composable () -> Unit)? = { FathomAlbumArt(title, artist, size = artSize) },
+    trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     onMore: (() -> Unit)? = null
 ) {
@@ -114,7 +122,15 @@ fun FathomTrackRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        FathomAlbumArt(title, artist, size = 56.dp)
+        if (showIndex && index != null) {
+            Text(
+                text = index.toString().padStart(2, '0'),
+                style = FathomTypography.labelMedium.copy(color = FathomTheme.colors.fgTertiary),
+                modifier = Modifier.width(22.dp),
+                textAlign = TextAlign.End
+            )
+        }
+        art?.invoke()
         Column(
             modifier = Modifier
                 .weight(1f),
@@ -154,6 +170,7 @@ fun FathomTrackRow(
                 )
             }
         }
+        trailing?.invoke()
         if (onMore != null) {
             FathomIconButton(
                 icon = Icons.Outlined.MoreVert,
@@ -218,8 +235,11 @@ private fun FathomTrackRowPreview() {
         FathomTrackRow(
             "Salt Lines",
             "Mara Ode",
-            playing = true,
-            enabled = true,
+            duration = "5:01",
+            index = 3,
+            showIndex = true,
+            art = null,
+            onMore = { }
         )
     }
 }
