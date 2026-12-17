@@ -9,24 +9,38 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +53,8 @@ import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomRadius
 import com.development.fathom.core.designsystem.theme.FathomTheme
 import com.development.fathom.core.designsystem.theme.FathomTypography
+import com.development.fathom.core.util.lerp
+import kotlinx.coroutines.isActive
 
 @Composable
 fun FathomTrackRow(
@@ -49,6 +65,7 @@ fun FathomTrackRow(
     playing: Boolean = false,
     active: Boolean = false,
     enabled: Boolean = false,
+    paused: Boolean = false,
     onClick: (() -> Unit)? = null,
     onMore: (() -> Unit)? = null
 ) {
@@ -124,14 +141,18 @@ fun FathomTrackRow(
                 )
             )
         }
-        if (duration != null) {
-            Text(
-                duration,
-                style = FathomTypography.labelMedium.copy(
-                    color = FathomTheme.colors.fgTertiary,
-                    fontFeatureSettings = "tnum"
+        if (playing) {
+            Equaliser(paused = paused)
+        } else {
+            if (duration != null) {
+                Text(
+                    duration,
+                    style = FathomTypography.labelMedium.copy(
+                        color = FathomTheme.colors.fgTertiary,
+                        fontFeatureSettings = "tnum"
+                    )
                 )
-            )
+            }
         }
         if (onMore != null) {
             FathomIconButton(
@@ -144,6 +165,52 @@ fun FathomTrackRow(
     }
 }
 
+@Composable
+private fun Equaliser(modifier: Modifier = Modifier, paused: Boolean) {
+    var time by remember { mutableFloatStateOf(0f) }
+    var reducedMotion by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.now_playing)
+    val current = FathomTheme.colors.current
+
+    LaunchedEffect(paused) {
+        reducedMotion = coroutineContext[MotionDurationScale]?.scaleFactor == 0f
+        if (reducedMotion || paused) return@LaunchedEffect
+        val resumeAt = time
+        val start = withFrameNanos { it }
+        while (isActive) {
+            withFrameNanos { now ->
+                time = resumeAt + (now - start) / 1_000_000_000f
+            }
+        }
+    }
+
+    Spacer(
+        modifier = modifier
+            .size(width = 14.dp, height = 16.dp)
+            .semantics {
+                contentDescription = label
+            }
+            .drawWithCache {
+                val barWidth = 3.dp.toPx()
+                val step = 5.5.dp.toPx()
+                val corner = CornerRadius(barWidth / 2f)
+                onDrawBehind {
+                    for (i in 0 until 3) {
+                        val t = (time - EQ_DELAYS[i]).coerceAtLeast(0f)
+                        val scale =
+                            if (reducedMotion) 1f else eqScale((t % EQ_DURATIONS[i]) / EQ_DURATIONS[i])
+                        val h = size.height * scale
+                        drawRoundRect(
+                            current,
+                            topLeft = Offset(i * step, size.height - h),
+                            size = Size(barWidth, h),
+                            cornerRadius = corner
+                        )
+                    }
+                }
+            })
+}
+
 @Preview
 @Composable
 private fun FathomTrackRowPreview() {
@@ -152,7 +219,16 @@ private fun FathomTrackRowPreview() {
             "Salt Lines",
             "Mara Ode",
             playing = true,
-            enabled = true
+            enabled = true,
         )
     }
 }
+
+private fun eqScale(p: Float): Float = when {
+    p < 0.3f -> lerp(0.35f, 1f, FathomMotion.tide.transform(p / 0.3f))
+    p < 0.6f -> lerp(1f, 0.55f, FathomMotion.tide.transform((p - 0.3f) / 0.3f))
+    else -> lerp(0.55f, 0.35f, FathomMotion.tide.transform((p - 0.6f) / 0.4f))
+}
+
+private val EQ_DURATIONS = floatArrayOf(1.15f, 0.94f, 1.32f)
+private val EQ_DELAYS = floatArrayOf(0f, 0.18f, 0.38f)
