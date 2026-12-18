@@ -114,7 +114,7 @@ fun FathomMiniPlayer(
             .clip(RoundedCornerShape(FathomRadius.md))
             .background(glass)
             .drawBehind {
-                val h = 2.dp.toPx()
+                val h = 2.5.dp.toPx()
                 val px = p * size.width
                 val y = size.height - h
                 val brush = Brush.horizontalGradient(
@@ -129,7 +129,7 @@ fun FathomMiniPlayer(
                 drawRoundRect(
                     brush = brush,
                     topLeft = Offset(0f, y),
-                    size = Size(px, y),
+                    size = Size(px, h),
                     cornerRadius = CornerRadius(h / 2f)
                 )
             }
