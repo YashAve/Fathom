@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -56,7 +59,7 @@ fun FathomMiniPlayer(
     artist: String,
     modifier: Modifier = Modifier,
     playing: Boolean = false,
-    progress: Float = 0f,
+    progress: Float,
     onToggle: () -> Unit = { },
     onNext: (() -> Unit)? = null,
     onExpand: () -> Unit = { }
@@ -65,10 +68,17 @@ fun FathomMiniPlayer(
     val pressed = interactionSource.collectIsPressedAsState().value
     val isLight = FathomTheme.colors.isLight
     val label = stringResource(R.string.mini_player_label, title, artist)
+    val currentLight = FathomTheme.colors.currentLight
+    val current = FathomTheme.colors.current
+    val currentDeep = FathomTheme.colors.currentDeep
 
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.985f else 1f,
         animationSpec = tween(FathomMotion.base, easing = FathomMotion.settle)
+    )
+    val p by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(FathomMotion.slow, easing = FathomMotion.glide)
     )
     val shadow =
         FathomTheme.colors.shadowTint.copy(if (isLight) FathomElevation.Light.md else FathomElevation.Dark.md)
@@ -103,6 +113,26 @@ fun FathomMiniPlayer(
             )
             .clip(RoundedCornerShape(FathomRadius.md))
             .background(glass)
+            .drawBehind {
+                val h = 2.dp.toPx()
+                val px = p * size.width
+                val y = size.height - h
+                val brush = Brush.horizontalGradient(
+                    listOf(currentLight, current, currentDeep),
+                    startX = 0f,
+                    endX = px
+                )
+                drawRect(
+                    color = current.copy(alpha = 0.14f),
+                    topLeft = Offset(0f, y)
+                )
+                drawRoundRect(
+                    brush = brush,
+                    topLeft = Offset(0f, y),
+                    size = Size(px, y),
+                    cornerRadius = CornerRadius(h / 2f)
+                )
+            }
             .border(
                 width = 1.dp, color = FathomTheme.colors.borderSubtle, shape = RoundedCornerShape(
                     FathomRadius.md
@@ -150,6 +180,7 @@ fun FathomMiniPlayer(
         }
     }
 }
+
 
 @Composable
 private fun FathomMiniPlayerButton(
@@ -214,6 +245,7 @@ private fun FathomMiniPlayerPreview() {
                 "Undertow",
                 "Ilse Fen",
                 playing = true,
+                progress = 0.35f,
                 onNext = { }
             )
         }
