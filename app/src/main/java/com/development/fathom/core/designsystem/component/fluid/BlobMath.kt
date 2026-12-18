@@ -12,6 +12,8 @@ internal val BLOB_RADII = floatArrayOf(1.0f, 0.96f, 1.03f, 0.94f, 1.0f, 0.97f, 1
 internal val BLOB_FREQS = floatArrayOf(1.0f, 0.82f, 1.17f, 0.91f, 1.06f, 0.76f, 1.24f, 0.97f)
 internal val BLOB_PHASES = floatArrayOf(0f, 0.62f, 1.24f, 1.86f, 2.48f, 3.1f, 3.72f, 4.34f)
 
+internal const val BLOB_SMOOTHING = 0.12f
+
 internal fun blobPoints(
     xs: FloatArray, ys: FloatArray,
     cx: Float, cy: Float, radius: Float,
@@ -21,7 +23,9 @@ internal fun blobPoints(
     period: Float = 14f,
     radii: FloatArray = BLOB_RADII,
     freqs: FloatArray = BLOB_FREQS,
-    phases: FloatArray = BLOB_PHASES
+    phases: FloatArray = BLOB_PHASES,
+    amps: FloatArray? = null,
+    gain: Float = 0f
 ) {
     val count = xs.size
     val w = 2f * PI.toFloat() / period
@@ -31,7 +35,8 @@ internal fun blobPoints(
         val wobble = sin(time * w * f * 0.5f + ph * 1.7f) * jitter * PI.toFloat() / 180f   // radians
         val a = i * (2f * PI.toFloat() / count) - PI.toFloat() / 2f + wobble
         val breathe = sin(time * w * f + ph) * travel
-        val r = radius * radii[i % radii.size] + breathe
+        val amp = if (amps != null && amps.isNotEmpty()) amps[i % amps.size] * gain else 0f
+        val r = radius * radii[i % radii.size] + breathe + amp
         xs[i] = cx + cos(a) * r
         ys[i] = cy + sin(a) * r
     }

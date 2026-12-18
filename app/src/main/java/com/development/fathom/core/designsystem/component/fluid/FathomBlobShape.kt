@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -47,9 +48,13 @@ fun FathomBlobShape(
     glowBlur: Dp = 22.dp,
     glowOpacity: Float = 0.55f,
     glowOffset: Dp = 14.dp,
-    paused: Boolean = false
+    paused: Boolean = false,
+    amps: (() -> FloatArray)? = null,
+    gain: Dp = 34.dp
 ) {
     var time by remember { mutableFloatStateOf(0f) }
+    val smooth = remember { FloatArray(8) }
+    val latestAmps by rememberUpdatedState(amps)
 
     LaunchedEffect(paused) {
         val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
@@ -58,10 +63,18 @@ fun FathomBlobShape(
         val start = withFrameNanos { it }
         while (isActive) {
             withFrameNanos { now ->
+                val raw = latestAmps?.invoke()
+                if (raw != null && raw.isNotEmpty()) {
+                    for (i in smooth.indices) {
+                        smooth[i] += (raw[i % raw.size] - smooth[i]) * BLOB_SMOOTHING
+                    }
+                }
                 time = resumeAt + (now - start) / 1_000_000_000f
             }
         }
     }
+
+    val blobAmps = if (amps != null) smooth else null
 
     Box(modifier = modifier.size(size)) {
         if (glow && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -80,7 +93,9 @@ fun FathomBlobShape(
                 via = via,
                 gradientAngle = gradientAngle,
                 solidColor = glowColor,
-                alpha = glowOpacity
+                alpha = glowOpacity,
+                amps = blobAmps,
+                gain = gain
             )
         }
         BlobLayer(
@@ -95,7 +110,9 @@ fun FathomBlobShape(
             via = via,
             gradientAngle = gradientAngle,
             solidColor = null,
-            alpha = opacity
+            alpha = opacity,
+            amps = blobAmps,
+            gain = gain
         )
     }
 }
@@ -113,7 +130,9 @@ private fun BlobLayer(
     via: Color?,
     gradientAngle: Float,
     solidColor: Color?,
-    alpha: Float
+    alpha: Float,
+    amps: FloatArray?,
+    gain: Dp
 ) {
     Spacer(
         modifier = modifier.drawWithCache {
@@ -124,6 +143,7 @@ private fun BlobLayer(
             val cy = size.height / 2f
             val radius = baseRadius?.toPx() ?: (size.minDimension * 0.42f)
             val travelPx = travel.toPx()
+            val gainPx = gain.toPx()
             val (start, end) = gradientLine(cx, cy, radius, gradientAngle)
             val brush = when {
                 solidColor != null -> SolidColor(solidColor)
@@ -151,7 +171,9 @@ private fun BlobLayer(
                     time = time(),
                     travel = travelPx,
                     jitter = jitter,
-                    period = period
+                    period = period,
+                    amps = amps,
+                    gain = gainPx
                 )
                 blobPath(path, xs, ys)
                 drawPath(path, brush = brush, alpha = alpha)
