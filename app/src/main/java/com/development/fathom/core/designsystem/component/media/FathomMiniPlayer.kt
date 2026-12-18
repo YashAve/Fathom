@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SkipNext
@@ -24,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.em
 import com.development.fathom.R
 import com.development.fathom.core.designsystem.component.core.FathomIconButton
 import com.development.fathom.core.designsystem.component.core.FathomIconButtonSize
+import com.development.fathom.core.designsystem.component.fluid.FathomPlayPauseGlyph
 import com.development.fathom.core.designsystem.theme.FathomElevation
 import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomRadius
@@ -67,10 +72,10 @@ fun FathomMiniPlayer(
     )
     val shadow =
         FathomTheme.colors.shadowTint.copy(if (isLight) FathomElevation.Light.md else FathomElevation.Dark.md)
-    val glass = Brush.linearGradient(
-        Pair(0f, FathomTheme.colors.glassTop),
-        Pair(1f, FathomTheme.colors.glassBottom)
-    )
+    val glass =
+        Brush.verticalGradient(
+            listOf(FathomTheme.colors.glassTop, FathomTheme.colors.glassBottom)
+        )
 
     Row(
         modifier = modifier
@@ -133,14 +138,66 @@ fun FathomMiniPlayer(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        FathomMiniPlayerButton(playing = playing, onToggle = onToggle)
         if (onNext != null) {
             FathomIconButton(
                 icon = Icons.Outlined.SkipNext,
                 label = stringResource(R.string.next_track),
                 size = FathomIconButtonSize.Small,
+                iconSize = 25.dp,
                 onClick = onNext
             )
         }
+    }
+}
+
+@Composable
+private fun FathomMiniPlayerButton(
+    modifier: Modifier = Modifier,
+    playing: Boolean,
+    onToggle: () -> Unit
+) {
+    val isLight = FathomTheme.colors.isLight
+    val glow =
+        FathomTheme.colors.current.copy(alpha = if (isLight) FathomElevation.GlowAlpha.current else FathomElevation.GlowAlpha.currentDark)
+    val description = stringResource(if (playing) R.string.pause else R.string.play)
+    val currentLight = FathomTheme.colors.currentLight
+    val current = FathomTheme.colors.current
+    val currentDeep = FathomTheme.colors.currentDeep
+
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = true,
+                onClick = onToggle,
+                role = Role.Button
+            )
+            .semantics { contentDescription = description }
+            .shadow(
+                elevation = 10.dp,
+                shape = CircleShape,
+                ambientColor = glow,
+                spotColor = glow
+            )
+            .clip(CircleShape)
+            .drawWithCache {
+                val brush = Brush.linearGradient(
+                    Pair(0f, currentLight),
+                    Pair(0.52f, current),
+                    Pair(1f, currentDeep),
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height)
+                )
+                onDrawBehind {
+                    drawCircle(brush)
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        FathomPlayPauseGlyph(playing = playing, size = 18.dp, color = FathomTheme.colors.currentOn)
     }
 }
 
@@ -148,12 +205,15 @@ fun FathomMiniPlayer(
 @Composable
 private fun FathomMiniPlayerPreview() {
     FathomTheme {
-        Box(modifier = Modifier
-            .background(FathomTheme.colors.currentWash)
-            .padding(16.dp)) {
+        Box(
+            modifier = Modifier
+                .background(FathomTheme.colors.currentWash)
+                .padding(16.dp)
+        ) {
             FathomMiniPlayer(
                 "Undertow",
                 "Ilse Fen",
+                playing = true,
                 onNext = { }
             )
         }

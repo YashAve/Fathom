@@ -152,6 +152,7 @@ fun FathomIconButton(
     label: String = "Fathom",
     variant: FathomIconButtonVariant = FathomIconButtonVariant.Plain,
     size: FathomIconButtonSize = FathomIconButtonSize.Medium,
+    iconSize: Dp = size.iconSize,
     active: Boolean = true,
     enabled: Boolean = true,
     onClick: () -> Unit = { }
@@ -244,7 +245,7 @@ fun FathomIconButton(
             icon,
             label,
             modifier = Modifier
-                .size(size.iconSize),
+                .size(iconSize),
             tint = contentColor
         )
     }
