@@ -5,29 +5,29 @@ import kotlinx.serialization.Serializable
 
 sealed interface FathomRoute : NavKey {
     @Serializable
-    data object Splash : NavKey
+    data object Splash : FathomRoute
     @Serializable
-    data object Onboarding : NavKey
+    data object Onboarding : FathomRoute
     @Serializable
-    data object Login : NavKey
+    data object Login : FathomRoute
     @Serializable
-    data object Register : NavKey
+    data object Register : FathomRoute
     @Serializable
-    data object ForgotPassword : NavKey
+    data object ForgotPassword : FathomRoute
     @Serializable
-    data object EmailSent : NavKey
+    data object EmailSent : FathomRoute
     @Serializable
-    data object ResetPassword : NavKey
+    data object ResetPassword : FathomRoute
     @Serializable
-    data object Library : NavKey
+    data object Library : FathomRoute
     @Serializable
-    data object Playlists : NavKey
+    data object Playlists : FathomRoute
     @Serializable
-    data object Search : NavKey
+    data object Search : FathomRoute
     @Serializable
-    data object Profile : NavKey
+    data object Profile : FathomRoute
     @Serializable
-    data class PlaylistDetail(val playlistId: String) : NavKey
+    data class PlaylistDetail(val playlistId: String) : FathomRoute
 }
 
 val fathomTabs = listOf(
@@ -36,3 +36,17 @@ val fathomTabs = listOf(
     FathomRoute.Search,
     FathomRoute.Profile
 )
+
+fun NavKey.tabId(): String =
+    when(this) {
+        FathomRoute.Playlists -> "playlist"
+        FathomRoute.Search -> "search"
+        FathomRoute.Profile -> "profile"
+        else -> "library"
+    }
+
+fun MutableList<NavKey>.selectTab(tab: NavKey) {
+    if (lastOrNull() == tab) return
+    while (size > 1) removeLastOrNull()
+    if (tab != FathomRoute.Library) add(tab)
+}
