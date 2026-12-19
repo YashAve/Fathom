@@ -1,5 +1,11 @@
 package com.development.fathom.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +24,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.development.fathom.core.designsystem.component.fluid.FathomGradientMesh
 import com.development.fathom.core.designsystem.component.navigation.FathomBottomNav
+import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomTheme
 
 @Preview
@@ -27,6 +34,7 @@ fun FathomNavHost(
 ) {
     val backstack = rememberNavBackStack(FathomRoute.Library)
     val currentTab = backstack.lastOrNull { it in fathomTabs } ?: FathomRoute.Library
+    val showDock = backstack.lastOrNull()?.showDocks() == true
 
     Box(
         modifier = modifier
@@ -35,45 +43,78 @@ fun FathomNavHost(
     ) {
         FathomGradientMesh()
         Scaffold(
-            modifier = Modifier
-                .fillMaxSize(),
-            containerColor = Color.Transparent,
-            bottomBar = {
-                FathomDock(selectedId = currentTab.tabId()) { id ->
-                    backstack.selectTab(fathomTabs.first { it.tabId() == id })
+            modifier = Modifier.fillMaxSize(), containerColor = Color.Transparent, bottomBar = {
+                AnimatedVisibility(
+                    visible = showDock,
+                    enter = slideInVertically(
+                        tween(
+                            FathomMotion.base,
+                            easing = FathomMotion.glide
+                        )
+                    ) { it }
+                            + fadeIn(
+                        tween(
+                            FathomMotion.base,
+                            easing = FathomMotion.glide
+                        )
+                    ),
+                    exit = slideOutVertically(
+                        tween(
+                            FathomMotion.base,
+                            easing = FathomMotion.glide
+                        )
+                    ) { it }
+                            + fadeOut(
+                        tween(
+                            FathomMotion.base,
+                            easing = FathomMotion.glide
+                        )
+                    )
+                ) {
+                    FathomDock(selectedId = currentTab.tabId()) { id ->
+                        backstack.selectTab(fathomTabs.first { it.tabId() == id })
+                    }
                 }
-            }
-        ) { padding ->
+            }) { padding ->
             NavDisplay(
-                modifier = Modifier.padding(padding),
+                modifier = Modifier,
                 backStack = backstack,
                 onBack = { backstack.removeLastOrNull() },
                 entryProvider = entryProvider {
-                    entry<FathomRoute.Splash> { PlaceholderScreen("Splash") }
-                    entry<FathomRoute.Onboarding> { PlaceholderScreen("Onboarding") }
-                    entry<FathomRoute.Login> { PlaceholderScreen("Login") }
-                    entry<FathomRoute.Register> { PlaceholderScreen("Register") }
-                    entry<FathomRoute.ForgotPassword> { PlaceholderScreen("Forgot Password") }
-                    entry<FathomRoute.EmailSent> { PlaceholderScreen("Email Sent") }
-                    entry<FathomRoute.ResetPassword> { PlaceholderScreen("Reset Password") }
-                    entry<FathomRoute.Library> { PlaceholderScreen("Library") }
-                    entry<FathomRoute.Playlists> { PlaceholderScreen("Playlist") }
-                    entry<FathomRoute.Search> { PlaceholderScreen("Search") }
-                    entry<FathomRoute.Profile> { PlaceholderScreen("Profile") }
-                    entry<FathomRoute.PlaylistDetail> { key ->
-                        PlaceholderScreen(key.playlistId)
+                    entry<FathomRoute.Splash> { PlaceholderScreen("Splash", padding) }
+                    entry<FathomRoute.Onboarding> { PlaceholderScreen("Onboarding", padding) }
+                    entry<FathomRoute.Login> { PlaceholderScreen("Login", padding) }
+                    entry<FathomRoute.Register> { PlaceholderScreen("Register", padding) }
+                    entry<FathomRoute.ForgotPassword> {
+                        PlaceholderScreen(
+                            "Forgot Password", padding
+                        )
                     }
-                }
-            )
+                    entry<FathomRoute.EmailSent> { PlaceholderScreen("Email Sent", padding) }
+                    entry<FathomRoute.ResetPassword> {
+                        PlaceholderScreen(
+                            "Reset Password", padding
+                        )
+                    }
+                    entry<FathomRoute.Library> { PlaceholderScreen("Library", padding) }
+                    entry<FathomRoute.Playlists> {
+                        PlaceholderScreen("Playlist", padding) {
+                            backstack.add(FathomRoute.PlaylistDetail("p1"))
+                        }
+                    }
+                    entry<FathomRoute.Search> { PlaceholderScreen("Search", padding) }
+                    entry<FathomRoute.Profile> { PlaceholderScreen("Profile", padding) }
+                    entry<FathomRoute.PlaylistDetail> { key ->
+                        PlaceholderScreen(key.playlistId, padding)
+                    }
+                })
         }
     }
 }
 
 @Composable
 private fun FathomDock(
-    selectedId: String,
-    modifier: Modifier = Modifier,
-    onSelect: (String) -> Unit
+    selectedId: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit
 ) {
     Column(
         modifier = modifier
