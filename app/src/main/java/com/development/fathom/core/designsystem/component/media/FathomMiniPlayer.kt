@@ -57,9 +57,9 @@ import com.development.fathom.core.designsystem.theme.FathomTypography
 fun FathomMiniPlayer(
     title: String,
     artist: String,
+    progress: Float,
     modifier: Modifier = Modifier,
     playing: Boolean = false,
-    progress: Float,
     onToggle: () -> Unit = { },
     onNext: (() -> Unit)? = null,
     onExpand: () -> Unit = { }

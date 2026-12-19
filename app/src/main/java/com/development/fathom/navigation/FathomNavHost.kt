@@ -1,27 +1,35 @@
 package com.development.fathom.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
@@ -43,6 +51,8 @@ fun FathomNavHost(
     val showDock = backstack.lastOrNull()?.showDocks() == true
     var started by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
+    var nowPlayingOPen by rememberSaveable { mutableStateOf(false) }
+    var queueOpen by rememberSaveable { mutableStateOf(false) }
 
     val warmth by animateFloatAsState(
         targetValue = if (backstack.lastOrNull()?.warmMesh() == true) 1f else 0f,
@@ -88,9 +98,11 @@ fun FathomNavHost(
                         selectedId = currentTab.tabId(),
                         started = started,
                         playing = playing,
-                        onToggle = { playing = !playing }) { id ->
-                        backstack.selectTab(fathomTabs.first { it.tabId() == id })
-                    }
+                        onToggle = { playing = !playing },
+                        onSelect = { id ->
+                            backstack.selectTab(fathomTabs.first { it.tabId() == id })
+                        },
+                        onExpand = { nowPlayingOPen = true })
                 }
             }) { padding ->
             NavDisplay(
@@ -131,17 +143,54 @@ fun FathomNavHost(
                     }
                 })
         }
+        AnimatedVisibility(
+            visible = nowPlayingOPen,
+            enter = slideInVertically(
+                tween(
+                    FathomMotion.expand,
+                    easing = FathomMotion.glide
+                )
+            ) { it },
+            exit = slideOutVertically(
+                tween(
+                    FathomMotion.sheet,
+                    easing = FathomMotion.recede
+                )
+            ) { it }) {
+            FathomOverlay("Now Playing", warm = true, onClick = { queueOpen = true })
+        }
+        AnimatedVisibility(
+            visible = queueOpen,
+            enter = slideInHorizontally(
+                tween(
+                    FathomMotion.slow,
+                    easing = FathomMotion.glide
+                )
+            ) { it },
+            exit = slideOutHorizontally(
+                tween(
+                    FathomMotion.slow,
+                    easing = FathomMotion.recede
+                )
+            ) { it }
+        ) {
+            FathomOverlay("Queue", warm = false)
+        }
+        BackHandler(enabled = nowPlayingOPen) {
+            if (queueOpen) queueOpen = false else nowPlayingOPen = false
+        }
     }
 }
 
 @Composable
 private fun FathomDock(
     selectedId: String,
-    modifier: Modifier = Modifier,
     started: Boolean,
     playing: Boolean,
     onToggle: () -> Unit,
-    onSelect: (String) -> Unit
+    onSelect: (String) -> Unit,
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -155,9 +204,27 @@ private fun FathomDock(
                 artist = "Ilse Fen",
                 playing = playing,
                 progress = 0.24f,
-                onToggle = onToggle
+                onToggle = onToggle,
+                onExpand = onExpand
             )
         }
         FathomBottomNav(selectedId = selectedId, onSelect = onSelect)
+    }
+}
+
+@Composable
+private fun FathomOverlay(
+    name: String,
+    warm: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(FathomTheme.colors.bgBase)
+            .pointerInput(Unit) { }) {
+        FathomGradientMesh(warmth = { if (warm) 1f else 0f })
+        PlaceholderScreen(name, WindowInsets.safeDrawing.asPaddingValues(), onClick = onClick)
     }
 }
