@@ -64,3 +64,6 @@ fun MutableList<NavKey>.selectTab(tab: NavKey) {
 
 fun NavKey.showDocks(): Boolean =
     this in fathomTabs || this is FathomRoute.PlaylistDetail
+
+fun NavKey.warmMesh(): Boolean =
+    this != FathomRoute.Playlists && this != FathomRoute.Search

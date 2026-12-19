@@ -31,7 +31,7 @@ import kotlin.math.min
 @Composable
 fun FathomGradientMesh(
     modifier: Modifier = Modifier,
-    warm: Boolean = true,
+    warmth: () -> Float = { 1f },
     intensity: Float = 1f
 ) {
     var time by remember { mutableFloatStateOf(0f) }
@@ -60,18 +60,22 @@ fun FathomGradientMesh(
                     right = 1.25f * size.width,
                     bottom = 1.25f * size.height
                 )
-                val washes = meshWashes(isLight, warm, current, warmColor).map { it.place(box) }
+                val washes = meshWashes(isLight, current, warmColor).map { it.place(box) }
                 val seconds = FathomMotion.mesh / 1000f
                 onDrawBehind {
                     val p = (time % seconds) / seconds
                     val driftScale = meshKey(MESH_SCALE, p)
+                    val warmAlpha = intensity * warmth().coerceIn(0f, 1f)
                     withTransform({
                         translate(meshKey(MESH_X, p) * box.width, meshKey(MESH_Y, p) * box.height)
                         scale(driftScale, driftScale, pivot = center)
                     }) {
-                        for (wash in washes) {
-                            scale(1f, wash.squash, pivot = wash.center) {
-                                drawCircle(wash.brush, radius = wash.radius, center = wash.center, alpha = intensity)
+                        washes.forEachIndexed { i, wash ->
+                            val alpha = if (i == 0) warmAlpha else intensity
+                            if (alpha > 0f) {
+                                scale(1f, wash.squash, pivot = wash.center) {
+                                    drawCircle(wash.brush, radius = wash.radius, center = wash.center, alpha = alpha)
+                                }
                             }
                         }
                     }
@@ -113,8 +117,8 @@ private class PlacedWash(
     val brush: Brush
 )
 
-private fun meshWashes(isLight: Boolean, warm: Boolean, current: Color, warmColor: Color): List<MeshWash> {
-    val washes = if (isLight) {
+private fun meshWashes(isLight: Boolean, current: Color, warmColor: Color): List<MeshWash> =
+    if (isLight) {
         listOf(
             MeshWash(warmColor, 0.16f, 0.88f, 0.04f, 0.50f, 0.42f, 0.70f),
             MeshWash(current, 0.18f, 0.96f, 0.62f, 0.55f, 0.45f, 0.72f),
@@ -127,8 +131,6 @@ private fun meshWashes(isLight: Boolean, warm: Boolean, current: Color, warmColo
             MeshWash(current, 0.20f, 0.16f, 0.06f, 0.62f, 0.52f, 0.70f)
         )
     }
-    return if (warm) washes else washes.drop(1)
-}
 
 private val MESH_X = floatArrayOf(0f, -0.03f, 0.025f, 0.035f, 0f)
 private val MESH_Y = floatArrayOf(0f, 0.025f, 0.04f, -0.02f, 0f)
