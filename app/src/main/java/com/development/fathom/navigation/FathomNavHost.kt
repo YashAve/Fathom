@@ -24,7 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,9 +48,9 @@ fun FathomNavHost(
     val backstack = rememberNavBackStack(FathomRoute.Library)
     val currentTab = backstack.lastOrNull { it in fathomTabs } ?: FathomRoute.Library
     val showDock = backstack.lastOrNull()?.showDocks() == true
-    var started by remember { mutableStateOf(false) }
-    var playing by remember { mutableStateOf(false) }
-    var nowPlayingOPen by rememberSaveable { mutableStateOf(false) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    var playing by rememberSaveable { mutableStateOf(false) }
+    var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
 
     val warmth by animateFloatAsState(
@@ -102,7 +101,7 @@ fun FathomNavHost(
                         onSelect = { id ->
                             backstack.selectTab(fathomTabs.first { it.tabId() == id })
                         },
-                        onExpand = { nowPlayingOPen = true })
+                        onExpand = { nowPlayingOpen = true })
                 }
             }) { padding ->
             NavDisplay(
@@ -144,7 +143,7 @@ fun FathomNavHost(
                 })
         }
         AnimatedVisibility(
-            visible = nowPlayingOPen,
+            visible = nowPlayingOpen,
             enter = slideInVertically(
                 tween(
                     FathomMotion.expand,
@@ -176,8 +175,8 @@ fun FathomNavHost(
         ) {
             FathomOverlay("Queue", warm = false)
         }
-        BackHandler(enabled = nowPlayingOPen) {
-            if (queueOpen) queueOpen = false else nowPlayingOPen = false
+        BackHandler(enabled = nowPlayingOpen) {
+            if (queueOpen) queueOpen = false else nowPlayingOpen = false
         }
     }
 }

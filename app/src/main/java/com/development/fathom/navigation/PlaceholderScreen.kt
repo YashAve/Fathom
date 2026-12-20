@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import com.development.fathom.core.designsystem.theme.FathomTheme
 
 @Composable
 fun PlaceholderScreen(
@@ -36,6 +37,6 @@ fun PlaceholderScreen(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = name)
+        Text(text = name, color = FathomTheme.colors.fgPrimary)
     }
 }
