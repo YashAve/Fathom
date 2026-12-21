@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,6 +40,12 @@ import com.development.fathom.core.designsystem.component.media.FathomMiniPlayer
 import com.development.fathom.core.designsystem.component.navigation.FathomBottomNav
 import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomTheme
+import com.development.fathom.core.util.dayPartOf
+import com.development.fathom.data.fake.FakeData
+import com.development.fathom.feature.library.LibraryFilter
+import com.development.fathom.feature.library.LibraryScreen
+import com.development.fathom.feature.library.LibraryState
+import java.time.LocalDateTime
 
 @Preview
 @Composable
@@ -52,6 +59,7 @@ fun FathomNavHost(
     var playing by rememberSaveable { mutableStateOf(false) }
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
+    var libraryFilter by rememberSaveable { mutableStateOf(LibraryFilter.Recent) }
 
     val warmth by animateFloatAsState(
         targetValue = if (backstack.lastOrNull()?.warmMesh() == true) 1f else 0f,
@@ -125,10 +133,20 @@ fun FathomNavHost(
                         )
                     }
                     entry<FathomRoute.Library> {
-                        PlaceholderScreen("Library", padding) {
-                            started = true
-                            playing = true
-                        }
+                        val now = remember { LocalDateTime.now() }
+                        LibraryScreen(
+                            state = LibraryState(
+                                userName = "Mara",
+                                dayOfWeek = now.dayOfWeek,
+                                dayPart = dayPartOf(now.hour),
+                                filter =  libraryFilter,
+                                recent =  FakeData.tracks.take(3),
+                                tracks = FakeData.tracks
+                            ),
+                            contentPadding = padding,
+                            onFilterSelect = { libraryFilter = it },
+                            onSearchClick = { backstack.selectTab(FathomRoute.Search) }
+                        )
                     }
                     entry<FathomRoute.Playlists> {
                         PlaceholderScreen("Playlist", padding) {

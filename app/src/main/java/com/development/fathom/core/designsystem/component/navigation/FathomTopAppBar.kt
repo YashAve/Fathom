@@ -38,21 +38,18 @@ fun FathomTopAppBar(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
-    ) {Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                actions()
-            }
+    ) {
         if (leading != null) leading()
         else if (onBack != null) FathomIconButton(
             label = "Back",
             icon = Icons.AutoMirrored.Outlined.ArrowBack,
             onClick = onBack
         )
-        Column(modifier = Modifier
-            .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
             if (title != null) {
                 Text(
                     text = title,

@@ -11,4 +11,20 @@
     <string name="now_playing">Now playing</string>
     <string name="mini_player_label">Now playing: %1$s by %2$s. Open player.</string>
     <string name="next_track">Next track</string>
+    <string name="day_part_morning">morning</string>
+    <string name="day_part_afternoon">afternoon</string>
+    <string name="day_part_evening">evening</string>
+    <string name="day_part_night">night</string>
+    <string name="greeting_morning">Good morning, %1$s.</string>
+    <string name="greeting_afternoon">Good afternoon, %1$s.</string>
+    <string name="greeting_evening">Good evening, %1$s.</string>
+    <string name="library_day_label">%1$s %2$s</string>
+    <string name="library_search">Search</string>
+    <string name="library_whats_new">What\'s new</string>
+    <string name="library_filter_recent">Recent</string>
+    <string name="library_filter_loved">Loved</string>
+    <string name="library_filter_albums">Albums</string>
+    <string name="library_filter_artists">Artists</string>
+    <string name="library_recently_played">recently played</string>
+    <string name="library_all_tracks">all tracks</string>
 </resources>
