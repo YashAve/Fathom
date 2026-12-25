@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,10 +43,13 @@ import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomTheme
 import com.development.fathom.core.util.dayPartOf
 import com.development.fathom.data.fake.FakeData
+import com.development.fathom.data.model.Track
 import com.development.fathom.feature.library.LibraryFilter
 import com.development.fathom.feature.library.LibraryScreen
 import com.development.fathom.feature.library.LibraryState
+import kotlinx.coroutines.delay
 import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
 
 @Preview
 @Composable
@@ -55,16 +59,23 @@ fun FathomNavHost(
     val backstack = rememberNavBackStack(FathomRoute.Library)
     val currentTab = backstack.lastOrNull { it in fathomTabs } ?: FathomRoute.Library
     val showDock = backstack.lastOrNull()?.showDocks() == true
-    var started by rememberSaveable { mutableStateOf(false) }
     var playing by rememberSaveable { mutableStateOf(false) }
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     var libraryFilter by rememberSaveable { mutableStateOf(LibraryFilter.Recent) }
+    var currentTrackId by rememberSaveable { mutableStateOf<String?>(null) }
+    var libraryLoading by rememberSaveable { mutableStateOf(true) }
+    val currentTrack = FakeData.tracks.firstOrNull { it.id == currentTrackId }
 
     val warmth by animateFloatAsState(
         targetValue = if (backstack.lastOrNull()?.warmMesh() == true) 1f else 0f,
         animationSpec = tween(FathomMotion.palette, easing = FathomMotion.tide)
     )
+
+    LaunchedEffect(Unit) {
+        delay(1200.milliseconds)
+        libraryLoading = false
+    }
 
     Box(
         modifier = modifier
@@ -103,7 +114,7 @@ fun FathomNavHost(
                 ) {
                     FathomDock(
                         selectedId = currentTab.tabId(),
-                        started = started,
+                        track = currentTrack,
                         playing = playing,
                         onToggle = { playing = !playing },
                         onSelect = { id ->
@@ -139,13 +150,23 @@ fun FathomNavHost(
                                 userName = "Mara",
                                 dayOfWeek = now.dayOfWeek,
                                 dayPart = dayPartOf(now.hour),
-                                filter =  libraryFilter,
-                                recent =  FakeData.tracks.take(3),
-                                tracks = FakeData.tracks
+                                filter = libraryFilter,
+                                recent = FakeData.tracks.take(3),
+                                tracks = FakeData.tracks,
+                                currentTrackId = currentTrackId,
+                                playing = playing,
+                                loading = libraryLoading
                             ),
                             contentPadding = padding,
                             onFilterSelect = { libraryFilter = it },
-                            onSearchClick = { backstack.selectTab(FathomRoute.Search) }
+                            onSearchClick = { backstack.selectTab(FathomRoute.Search) },
+                            onTrackClick = { track ->
+                                currentTrackId = track.id
+                                playing = true
+                            },
+                            onTrackMore = { _ ->
+
+                            }
                         )
                     }
                     entry<FathomRoute.Playlists> {
@@ -202,7 +223,7 @@ fun FathomNavHost(
 @Composable
 private fun FathomDock(
     selectedId: String,
-    started: Boolean,
+    track: Track?,
     playing: Boolean,
     onToggle: () -> Unit,
     onSelect: (String) -> Unit,
@@ -215,15 +236,17 @@ private fun FathomDock(
             .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        AnimatedVisibility(visible = started) {
-            FathomMiniPlayer(
-                title = "Undertow",
-                artist = "Ilse Fen",
-                playing = playing,
-                progress = 0.24f,
-                onToggle = onToggle,
-                onExpand = onExpand
-            )
+        AnimatedVisibility(visible = track != null) {
+            track?.let {
+                FathomMiniPlayer(
+                    title = it.title,
+                    artist = it.artist,
+                    playing = playing,
+                    progress = 0.24f,
+                    onToggle = onToggle,
+                    onExpand = onExpand
+                )
+            }
         }
         FathomBottomNav(selectedId = selectedId, onSelect = onSelect)
     }
