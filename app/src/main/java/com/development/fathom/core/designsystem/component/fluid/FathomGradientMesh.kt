@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.development.fathom.core.designsystem.theme.FathomMotion
 import com.development.fathom.core.designsystem.theme.FathomTheme
@@ -53,6 +54,7 @@ fun FathomGradientMesh(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
+            .graphicsLayer()
             .drawWithCache {
                 val box = Rect(
                     left = -0.25f * size.width,

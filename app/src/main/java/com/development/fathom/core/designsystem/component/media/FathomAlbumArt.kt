@@ -18,11 +18,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Brush.Companion.linearGradient
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.isSupported
@@ -149,7 +152,11 @@ fun FathomAlbumArt(
                 val sheen = sheenBrush(this.size)
                 val grain = grainPoints(this.size, 3.dp.toPx())
                 val dot = 1.dp.toPx()
-                onDrawBehind {
+                val cover = ImageBitmap(
+                    width = this.size.width.toInt().coerceAtLeast(1),
+                    height = this.size.height.toInt().coerceAtLeast(1)
+                )
+                CanvasDrawScope().draw(this, layoutDirection, Canvas(cover), this.size) {
                     drawRect(brush)
                     when (artStyle) {
                         FathomArtStyle.Horizon -> drawHorizon(colors, s)
@@ -170,6 +177,10 @@ fun FathomAlbumArt(
                         alpha = 0.25f,
                         blendMode = BlendMode.Softlight
                     )
+                }
+                cover.prepareToDraw()
+                onDrawBehind {
+                    drawImage(cover)
                 }
             })
 }
