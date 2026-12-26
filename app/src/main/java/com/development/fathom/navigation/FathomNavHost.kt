@@ -14,12 +14,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +44,8 @@ import com.development.fathom.data.model.Track
 import com.development.fathom.feature.library.LibraryFilter
 import com.development.fathom.feature.library.LibraryScreen
 import com.development.fathom.feature.library.LibraryState
+import com.development.fathom.feature.nowplaying.NowPLayingState
+import com.development.fathom.feature.nowplaying.NowPlayingScreen
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -195,7 +194,21 @@ fun FathomNavHost(
                     easing = FathomMotion.recede
                 )
             ) { it }) {
-            FathomOverlay("Now Playing", warm = true, onClick = { queueOpen = true })
+            FathomOverlay(warm = true) {
+                currentTrack?.let {
+                    NowPlayingScreen(
+                        state = NowPLayingState(
+                            track = it,
+                            playing = playing,
+                            progress = 0.24f
+                        ),
+                        onCollapse = {
+                            nowPlayingOpen = false
+                        },
+                        onMore = { }
+                    )
+                }
+            }
         }
         AnimatedVisibility(
             visible = queueOpen,
@@ -212,7 +225,7 @@ fun FathomNavHost(
                 )
             ) { it }
         ) {
-            FathomOverlay("Queue", warm = false)
+            FathomOverlay(warm = false)
         }
         BackHandler(enabled = nowPlayingOpen) {
             if (queueOpen) queueOpen = false else nowPlayingOpen = false
@@ -254,10 +267,9 @@ private fun FathomDock(
 
 @Composable
 private fun FathomOverlay(
-    name: String,
     warm: Boolean,
     modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null
+    content: @Composable () -> Unit = { }
 ) {
     Box(
         modifier = modifier
@@ -265,6 +277,6 @@ private fun FathomOverlay(
             .background(FathomTheme.colors.bgBase)
             .pointerInput(Unit) { }) {
         FathomGradientMesh(warmth = { if (warm) 1f else 0f })
-        PlaceholderScreen(name, WindowInsets.safeDrawing.asPaddingValues(), onClick = onClick)
+        content()
     }
 }

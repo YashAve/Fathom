@@ -27,4 +27,7 @@
     <string name="library_filter_artists">Artists</string>
     <string name="library_recently_played">recently played</string>
     <string name="library_all_tracks">all tracks</string>
+    <string name="np_now_playing">now playing</string>
+    <string name="np_collapse">Collapse player</string>
+    <string name="np_track_options">Track options</string>
 </resources>

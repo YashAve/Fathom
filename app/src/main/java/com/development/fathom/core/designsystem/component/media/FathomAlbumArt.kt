@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush.Companion.linearGradient
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -57,7 +58,8 @@ fun FathomAlbumArt(
     size: Dp = 56.dp,
     seed: String = title + artist,
     style: FathomArtStyle? = null,
-    palette: FathomArtPalette? = null
+    palette: FathomArtPalette? = null,
+    shape: Shape? = null
 ) {
     /*identifiers and dimensions*/
     val hash = remember(seed) { artHash(seed) }
@@ -95,11 +97,11 @@ fun FathomAlbumArt(
             }
             .shadow(
                 elevation = if (large) FathomElevation.sheet else FathomElevation.card,
-                shape = RoundedCornerShape(radius),
+                shape = shape ?: RoundedCornerShape(radius),
                 ambientColor = shadowColor,
                 spotColor = shadowColor
             )
-            .clip(RoundedCornerShape(radius))
+            .clip(shape ?: RoundedCornerShape(radius))
             .drawWithCache {
                 val brush = artGradient(this.size, angle, colors.a, colors.b)
                 val s = this.size.width / 100f
