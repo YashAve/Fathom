@@ -44,8 +44,9 @@ import com.development.fathom.data.model.Track
 import com.development.fathom.feature.library.LibraryFilter
 import com.development.fathom.feature.library.LibraryScreen
 import com.development.fathom.feature.library.LibraryState
-import com.development.fathom.feature.nowplaying.NowPLayingState
+import com.development.fathom.feature.nowplaying.NowPlayingAction
 import com.development.fathom.feature.nowplaying.NowPlayingScreen
+import com.development.fathom.feature.nowplaying.NowPlayingState
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -197,15 +198,15 @@ fun FathomNavHost(
             FathomOverlay(warm = true) {
                 currentTrack?.let {
                     NowPlayingScreen(
-                        state = NowPLayingState(
+                        state = NowPlayingState(
                             track = it,
                             playing = playing,
                             progress = 0.24f
                         ),
-                        onCollapse = {
-                            nowPlayingOpen = false
-                        },
-                        onMore = { }
+                        onAction = { action ->
+                            if (action == NowPlayingAction.Collapse)
+                                nowPlayingOpen = false
+                        }
                     )
                 }
             }

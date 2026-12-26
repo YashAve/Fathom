@@ -10,8 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.development.fathom.R
 import com.development.fathom.core.designsystem.component.core.FathomIconButton
+import com.development.fathom.core.designsystem.component.core.FathomIconButtonSize
 import com.development.fathom.core.designsystem.component.fluid.FathomBlobVisualiser
+import com.development.fathom.core.designsystem.component.fluid.FathomPlayButton
+import com.development.fathom.core.designsystem.component.fluid.FathomWaveFormScrubber
 import com.development.fathom.core.designsystem.component.media.FathomAlbumArt
 import com.development.fathom.core.designsystem.theme.FathomBlobCorners
 import com.development.fathom.core.designsystem.theme.FathomTheme
@@ -29,9 +40,8 @@ import com.development.fathom.core.designsystem.theme.FathomTypography
 
 @Composable
 fun NowPlayingScreen(
-    state: NowPLayingState,
-    onCollapse: () -> Unit,
-    onMore: () -> Unit,
+    state: NowPlayingState,
+    onAction: (NowPlayingAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -49,7 +59,7 @@ fun NowPlayingScreen(
             FathomIconButton(
                 icon = Icons.Outlined.KeyboardArrowDown,
                 label = stringResource(R.string.np_collapse),
-                onClick = onCollapse
+                onClick = { onAction(NowPlayingAction.Collapse) }
             )
             Text(
                 text = stringResource(R.string.np_now_playing).uppercase(),
@@ -62,7 +72,7 @@ fun NowPlayingScreen(
             FathomIconButton(
                 icon = Icons.Outlined.MoreVert,
                 label = stringResource(R.string.np_track_options),
-                onClick = onMore
+                onClick = { onAction(NowPlayingAction.More) }
             )
         }
         FathomBlobVisualiser(
@@ -104,6 +114,81 @@ fun NowPlayingScreen(
                 style = FathomTypography.labelSmall.copy(
                     color = FathomTheme.colors.fgTertiary
                 )
+            )
+        }
+        FathomWaveFormScrubber(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 10.dp),
+            seed = state.track.id.hashCode(),
+            durationMs = state.track.durationMs,
+            progress = { state.progress },
+            onSeek = { onAction(NowPlayingAction.Seek(it)) }
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 10.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FathomIconButton(
+                icon = Icons.Outlined.Shuffle,
+                label = stringResource(R.string.np_shuffle),
+                active = state.shuffle,
+                onClick = { onAction(NowPlayingAction.Shuffle) }
+            )
+            FathomIconButton(
+                icon = Icons.Outlined.SkipPrevious,
+                label = stringResource(R.string.np_previous),
+                size = FathomIconButtonSize.Large,
+                onClick = { onAction(NowPlayingAction.Previous) }
+            )
+            FathomPlayButton(
+                playing = state.playing,
+                onToggle = { onAction(NowPlayingAction.Toggle) },
+                size = 76.dp
+            )
+            FathomIconButton(
+                icon = Icons.Outlined.SkipNext,
+                label = stringResource(R.string.np_next),
+                size = FathomIconButtonSize.Large,
+                onClick = { onAction(NowPlayingAction.Next) }
+            )
+            FathomIconButton(
+                icon = Icons.Outlined.Repeat,
+                label = stringResource(R.string.np_repeat),
+                active = state.repeat,
+                onClick = { onAction(NowPlayingAction.Repeat) }
+            )
+        }
+        Row(
+            modifier = Modifier
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(22.dp)
+        ) {
+            FathomIconButton(
+                icon = Icons.Outlined.FavoriteBorder,
+                label = stringResource(R.string.np_love),
+                size = FathomIconButtonSize.Small,
+                active = state.loved,
+                onClick = { onAction(NowPlayingAction.Love) }
+            )
+            FathomIconButton(
+                icon = Icons.AutoMirrored.Outlined.QueueMusic,
+                label = stringResource(R.string.np_queue),
+                size = FathomIconButtonSize.Small,
+                onClick = { onAction(NowPlayingAction.Queue) }
+            )
+            FathomIconButton(
+                icon = Icons.Outlined.Share,
+                label = stringResource(R.string.np_share),
+                size = FathomIconButtonSize.Small
+            )
+            FathomIconButton(
+                icon = Icons.AutoMirrored.Outlined.VolumeUp,
+                label = stringResource(R.string.np_volume),
+                size = FathomIconButtonSize.Small
             )
         }
     }

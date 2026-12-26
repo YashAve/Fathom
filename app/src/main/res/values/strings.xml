@@ -30,4 +30,12 @@
     <string name="np_now_playing">now playing</string>
     <string name="np_collapse">Collapse player</string>
     <string name="np_track_options">Track options</string>
+    <string name="np_shuffle">Shuffle</string>
+    <string name="np_previous">Previous</string>
+    <string name="np_next">Next</string>
+    <string name="np_repeat">Repeat</string>
+    <string name="np_love">Love this track</string>
+    <string name="np_queue">Queue</string>
+    <string name="np_share">Share</string>
+    <string name="np_volume">Volume</string>
 </resources>
