@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,11 +67,27 @@ fun FathomNavHost(
     var currentTrackId by rememberSaveable { mutableStateOf<String?>(null) }
     var libraryLoading by rememberSaveable { mutableStateOf(true) }
     val currentTrack = FakeData.tracks.firstOrNull { it.id == currentTrackId }
+    var progress by rememberSaveable { mutableFloatStateOf(0f) }
+    var shuffle by rememberSaveable { mutableStateOf(false) }
+    var repeat by rememberSaveable { mutableStateOf(false) }
+    var loveIds by rememberSaveable { mutableStateOf(setOf("2")) }
 
     val warmth by animateFloatAsState(
         targetValue = if (backstack.lastOrNull()?.warmMesh() == true) 1f else 0f,
         animationSpec = tween(FathomMotion.palette, easing = FathomMotion.tide)
     )
+
+    fun play(track: Track) {
+        currentTrackId = track.id
+        progress = 0f
+        playing = true
+    }
+
+    fun skip(by: Int) {
+        val index = FakeData.tracks.indexOfFirst { it.id == currentTrackId }
+        currentTrackId = FakeData.tracks[(index + by).mod(FakeData.tracks.size)].id
+        progress = 0f
+    }
 
     LaunchedEffect(Unit) {
         delay(1200.milliseconds)
@@ -116,6 +133,7 @@ fun FathomNavHost(
                         selectedId = currentTab.tabId(),
                         track = currentTrack,
                         playing = playing,
+                        progress = { progress },
                         onToggle = { playing = !playing },
                         onSelect = { id ->
                             backstack.selectTab(fathomTabs.first { it.tabId() == id })
@@ -160,10 +178,7 @@ fun FathomNavHost(
                             contentPadding = padding,
                             onFilterSelect = { libraryFilter = it },
                             onSearchClick = { backstack.selectTab(FathomRoute.Search) },
-                            onTrackClick = { track ->
-                                currentTrackId = track.id
-                                playing = true
-                            },
+                            onTrackClick = { track -> play(track) },
                             onTrackMore = { _ ->
 
                             }
@@ -201,11 +216,54 @@ fun FathomNavHost(
                         state = NowPlayingState(
                             track = it,
                             playing = playing,
-                            progress = 0.24f
+                            shuffle = shuffle,
+                            repeat = repeat,
+                            loved = it.id in loveIds
                         ),
+                        progress = { progress },
                         onAction = { action ->
-                            if (action == NowPlayingAction.Collapse)
-                                nowPlayingOpen = false
+                            when (action) {
+                                NowPlayingAction.Collapse -> {
+                                    nowPlayingOpen = false
+                                }
+
+                                NowPlayingAction.More -> {}
+                                is NowPlayingAction.Seek -> {
+                                    progress = action.fraction
+                                }
+
+                                NowPlayingAction.Shuffle -> {
+                                    shuffle = !shuffle
+                                }
+
+                                NowPlayingAction.Previous -> {
+                                    skip(-1)
+                                }
+
+                                NowPlayingAction.Toggle -> {
+                                    playing = !playing
+                                }
+
+                                NowPlayingAction.Next -> {
+                                    skip(1)
+                                }
+
+                                NowPlayingAction.Repeat -> {
+                                    repeat = !repeat
+                                }
+
+                                NowPlayingAction.Love -> {
+                                    loveIds = if (it.id in loveIds) {
+                                        loveIds - it.id
+                                    } else {
+                                        loveIds + it.id
+                                    }
+                                }
+
+                                NowPlayingAction.Queue -> {
+                                    queueOpen = true
+                                }
+                            }
                         }
                     )
                 }
@@ -239,6 +297,7 @@ private fun FathomDock(
     selectedId: String,
     track: Track?,
     playing: Boolean,
+    progress: () -> Float,
     onToggle: () -> Unit,
     onSelect: (String) -> Unit,
     onExpand: () -> Unit,
@@ -256,7 +315,7 @@ private fun FathomDock(
                     title = it.title,
                     artist = it.artist,
                     playing = playing,
-                    progress = 0.24f,
+                    progress = progress,
                     onToggle = onToggle,
                     onExpand = onExpand
                 )

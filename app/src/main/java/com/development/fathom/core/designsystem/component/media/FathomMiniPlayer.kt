@@ -57,7 +57,7 @@ import com.development.fathom.core.designsystem.theme.FathomTypography
 fun FathomMiniPlayer(
     title: String,
     artist: String,
-    progress: Float,
+    progress: () -> Float,
     modifier: Modifier = Modifier,
     playing: Boolean = false,
     onToggle: () -> Unit = { },
@@ -75,10 +75,6 @@ fun FathomMiniPlayer(
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.985f else 1f,
         animationSpec = tween(FathomMotion.base, easing = FathomMotion.settle)
-    )
-    val p by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(FathomMotion.slow, easing = FathomMotion.glide)
     )
     val shadow =
         FathomTheme.colors.shadowTint.copy(if (isLight) FathomElevation.Light.md else FathomElevation.Dark.md)
@@ -115,7 +111,7 @@ fun FathomMiniPlayer(
             .background(glass)
             .drawBehind {
                 val h = 2.5.dp.toPx()
-                val px = p * size.width
+                val px = progress().coerceIn(0f, 1f) * size.width
                 val y = size.height - h
                 val brush = Brush.horizontalGradient(
                     listOf(currentLight, current, currentDeep),
@@ -245,7 +241,7 @@ private fun FathomMiniPlayerPreview() {
                 "Undertow",
                 "Ilse Fen",
                 playing = true,
-                progress = 0.35f,
+                progress = { 0.35f },
                 onNext = { }
             )
         }

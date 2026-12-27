@@ -41,6 +41,7 @@ import com.development.fathom.core.designsystem.theme.FathomTypography
 @Composable
 fun NowPlayingScreen(
     state: NowPlayingState,
+    progress: () -> Float,
     onAction: (NowPlayingAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -122,7 +123,7 @@ fun NowPlayingScreen(
                 .padding(start = 12.dp, end = 12.dp, top = 10.dp),
             seed = state.track.id.hashCode(),
             durationMs = state.track.durationMs,
-            progress = { state.progress },
+            progress = progress,
             onSeek = { onAction(NowPlayingAction.Seek(it)) }
         )
         Row(

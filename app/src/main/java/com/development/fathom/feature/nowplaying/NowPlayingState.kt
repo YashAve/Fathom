@@ -5,7 +5,6 @@ import com.development.fathom.data.model.Track
 data class NowPlayingState(
     val track: Track,
     val playing: Boolean,
-    val progress: Float,
     val shuffle: Boolean = false,
     val repeat: Boolean = false,
     val loved: Boolean = false
